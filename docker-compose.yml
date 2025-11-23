@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  # Python Streamlit UI Publisher Uygulaması Konteyneri
+  fastdds_publisher:
+    build:
+      context: ./fastdds_publisher # Dockerfile'ın olduğu klasör
+      dockerfile: Dockerfile
+    container_name: my_streamlit_publisher
+    network_mode: "host" # Host network, DDS discovery için kritik.
+    ports:
+      - "8501:8501" # Streamlit UI'a host makineden erişmek için port mapping
+    environment:
+      - ROS_DOMAIN_ID=0 # Tüm DDS katılımcıları aynı domain ID'yi kullanmalı
+
+  # Python Subscriber Uygulaması Konteyneri
+  fastdds_subscriber:
+    build:
+      context: ./fastdds_subscriber # Dockerfile'ın olduğu klasör
+      dockerfile: Dockerfile
+    container_name: my_python_subscriber
+    network_mode: "host" # Host network, DDS discovery için kritik.
+    environment:
+      - ROS_DOMAIN_ID=0 # Tüm DDS katılımcıları aynı domain ID'yi kullanmalı
+
+  # CMD'den veri göndereceğimiz Fast DDS C++ Publisher konteyneri
+  fastdds_cmd_publisher:
+    build:
+      context: ./fastdds_cmd_publisher # Dockerfile'ın olduğu klasör
+      dockerfile: Dockerfile
+    container_name: fastdds_cpp_cmd_publisher
+    network_mode: "host" # Host network, diğer DDS katılımcılarıyla iletişim için
+    command: ["sleep", "infinity"] # Konteynerin sürekli çalışmasını sağlar
+    environment:
+      - ROS_DOMAIN_ID=0 # Tüm DDS katılımcıları aynı domain ID'yi kullanmalı
